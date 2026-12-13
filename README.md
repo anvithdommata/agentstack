@@ -4,7 +4,7 @@
 
 **Efficient handoffs** keep context small. Each pipeline gets a frozen architecture packet, works in an isolated Git worktree, and returns results and evidence through `outputSchema`.
 
-For stateful or concurrent plans, Agent Stack applies **TLA+ verification methodologies** to check bounded models for invalid transitions and race conditions before coding starts. **Cross-family review loops** give each change a reviewer from a different model family. **Human-gated self-improvement** means agents propose workflow changes and you decide which ones to adopt.
+For stateful or concurrent plans, Agent Stack applies **TLA+ verification methodologies** to check bounded models for invalid transitions and race conditions before coding starts, then gates merges on deterministic checks (lint, types, tests) and fresh-context review loops on a separate model—all under hard `300k`/`200k` context caps so long builds don't rot.
 
 [![Core Spec](https://img.shields.io/badge/1._Core_Spec-agentstack.md-6366f1?style=flat-square)](./agentstack.md)
 [![Interactive Board](https://img.shields.io/badge/Live_Demo-Interactive_Agent_Board-3b82f6?style=flat-square)](https://anvithdommata.github.io/agentstack/)
