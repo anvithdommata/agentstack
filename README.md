@@ -1,6 +1,10 @@
 # Agent Stack
 
-**Multi-model agent orchestration for ADEs ([T3 Code](https://github.com/pingdotgg/t3code))—engineered for token-powered parallelism with efficient structured handoffs, hand-picked models for each task across Claude, Codex, and Gemini, TLA+ formal verification methodologies, cross-family review loops, and human-gated self-improvement on three $20/mo plans.**
+**Orchestration for ADEs ([T3 Code](https://github.com/pingdotgg/t3code)).** Agent Stack uses **token-powered parallelism** to run independent tasks side by side without burning through three $20/mo quotas. With **hand-picked models for each task**, Claude coordinates the work, Codex handles token-heavy implementation, and Gemini designs the architecture and reviews Codex's changes.
+
+**Efficient handoffs** keep context small. Each pipeline gets a frozen architecture packet, works in an isolated Git worktree, and returns results and evidence through `outputSchema`.
+
+For stateful or concurrent plans, Agent Stack applies **TLA+ verification methodologies** to check bounded models for invalid transitions and race conditions before coding starts. **Cross-family review loops** give each change a reviewer from a different model family. **Human-gated self-improvement** means agents propose workflow changes and you decide which ones to adopt.
 
 [![Core Spec](https://img.shields.io/badge/1._Core_Spec-agentstack.md-6366f1?style=flat-square)](./agentstack.md)
 [![Interactive Board](https://img.shields.io/badge/Live_Demo-Interactive_Agent_Board-3b82f6?style=flat-square)](https://anvithdommata.github.io/agentstack/)
@@ -109,7 +113,7 @@ T3 Code serves as the ADE (Agentic Development Environment) control plane that m
 
 ### Quick Start
 
-1. **Clone & install into `~/.t3/agent-home/`:** Copy **only** `agentstack.md`, `setup/AGENTS.md`, `setup/sync.ps1`, and `skills/` into `~/.t3/agent-home/` (so `AGENTS.md`, `agentstack.md`, `sync.ps1`, and `skills/` sit at the root of `~/.t3/agent-home/`). **Discard the showcase/visual files (`assets/`, `docs/`, and `README.md`)**—they are only for this repo and the live board preview, not for your agents.
+1. **Clone the repo** and copy `agentstack.md`, `setup/AGENTS.md`, `setup/sync.ps1`, and `skills/` into `~/.t3/agent-home/`. Place both files from `setup/` directly at the root of that directory. **Discard `assets/`, `docs/`, and `README.md`** from your installation. They only support the repository and the live board.
 2. **Sync all providers (Windows PowerShell):**
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File ~/.t3/agent-home/sync.ps1
