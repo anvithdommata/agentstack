@@ -1,6 +1,6 @@
 # Agent Stack
 
-**Two-tier, cross-provider agent orchestration for [T3 Code](https://github.com/pingdotgg/t3code)—designed to ship multi-component software across Claude, Codex, and Gemini on three $20/month plans.**
+**Token-efficient parallel multi-agent orchestration for [T3 Code](https://github.com/pingdotgg/t3code)—combining hand-picked models per role (Claude, Codex, and Gemini on 3 × $20/mo plans), structured worktree handoffs, bounded TLA+ plan checks, cross-family review loops, and human-gated self-improvement.**
 
 [![Core Spec](https://img.shields.io/badge/1._Core_Spec-agentstack.md-6366f1?style=flat-square)](./agentstack.md)
 [![Interactive Board](https://img.shields.io/badge/Live_Demo-Interactive_Agent_Board-3b82f6?style=flat-square)](https://anvithdommata.github.io/agentstack/)
@@ -109,7 +109,7 @@ T3 Code provides the control plane that makes multi-provider orchestration pract
 
 ### Quick Start
 
-1. **Install into `~/.t3/agent-home/`:** Copy `agentstack.md`, `setup/AGENTS.md`, `setup/sync.ps1`, and `skills/` into `~/.t3/agent-home/` (so `AGENTS.md`, `agentstack.md`, `sync.ps1`, and `skills/` sit at the root of `~/.t3/agent-home/`).
+1. **Clone & install into `~/.t3/agent-home/`:** Copy **only** `agentstack.md`, `setup/AGENTS.md`, `setup/sync.ps1`, and `skills/` into `~/.t3/agent-home/` (so `AGENTS.md`, `agentstack.md`, `sync.ps1`, and `skills/` sit at the root of `~/.t3/agent-home/`). **Discard the showcase/visual files (`assets/`, `docs/`, and `README.md`)**—they are only for this repo and the live board preview, not for your agents.
 2. **Sync all providers (Windows PowerShell):**
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File ~/.t3/agent-home/sync.ps1
