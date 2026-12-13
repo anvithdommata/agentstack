@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <title>Agent Stack — Interactive T3 Agent Board</title>
+  <style id="standalone-theme">
+    :root, :root[data-theme="midnight"] {
+      color-scheme: dark;
+      --background: #080910;
+      --foreground: #f4f5fb;
+      --card: #111320;
+      --secondary: #171a2b;
+      --secondary-foreground: #e5e7f5;
+      --muted: #1b1f33;
+      --muted-foreground: #969cb8;
+      --border: #262b42;
+      --ring: #8b7bff;
+      --primary: #7c6cff;
+      --primary-foreground: #ffffff;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --destructive: #f87171;
+      --info: #38bdf8;
+      --code-background: #0c0e18;
+      --chart-1: #ff9466;
+      --chart-2: #34d399;
+      --chart-3: #60a5fa;
+      --chart-4: #a78bfa;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    :root[data-theme="emerald"] {
+      color-scheme: dark;
+      --background: #070b0a;
+      --foreground: #eef5f2;
+      --card: #0e1513;
+      --secondary: #141f1c;
+      --secondary-foreground: #dcebe5;
+      --muted: #192622;
+      --muted-foreground: #8ca39a;
+      --border: #22352f;
+      --ring: #10b981;
+      --primary: #10b981;
+      --primary-foreground: #04130d;
+      --success: #34d399;
+      --warning: #f59e0b;
+      --destructive: #f87171;
+      --info: #38bdf8;
+      --code-background: #09100e;
+      --chart-1: #fb923c;
+      --chart-2: #34d399;
+      --chart-3: #818cf8;
+      --chart-4: #2dd4bf;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --background: #f5f6fa;
+      --foreground: #111322;
+      --card: #ffffff;
+      --secondary: #f0f2f8;
+      --secondary-foreground: #1e2238;
+      --muted: #e6e9f2;
+      --muted-foreground: #5c6380;
+      --border: #d8dceb;
+      --ring: #6355e8;
+      --primary: #6355e8;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --destructive: #dc2626;
+      --info: #0284c7;
+      --code-background: #eef0f7;
+      --chart-1: #ea580c;
+      --chart-2: #059669;
+      --chart-3: #2563eb;
+      --chart-4: #7c3aed;
+    }
+    html, body {
+      background:
+        radial-gradient(900px 420px at 15% -10%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 65%),
+        radial-gradient(700px 360px at 90% 5%, color-mix(in srgb, var(--chart-2) 9%, transparent), transparent 60%),
+        var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+    }
+    body {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .page-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted-foreground);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .theme-pills {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .theme-pills button {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted-foreground);
+      cursor: pointer;
+    }
+    .theme-pills button.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .gh-link {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--foreground);
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+    .gh-link:hover { border-color: var(--ring); }
+  </style>
+
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+
+  :root {
+    --flow: color-mix(in srgb, var(--chart-4) 70%, var(--foreground));
+    --soft: color-mix(in srgb, var(--foreground) 4%, var(--card));
+    --detail: color-mix(in srgb,var(--muted-foreground) 72%,var(--foreground));
+  }
+  body, button { font-family: var(--font-sans); color: var(--foreground); }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .stack > *, .pipeline-col, .agent-card { min-width: 0; overflow-wrap: anywhere; }
+  .prov-claude, [data-filter=claude] { --tone: var(--chart-1); }
+  .prov-codex, [data-filter=codex] { --tone: var(--chart-2); }
+  .prov-neon, [data-filter=neon] { --tone: var(--chart-3); }
+  .a-step::before, [data-filter]:not([data-filter=all])::before {
+    content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px;
+    border-radius: 50%; background: var(--tone); vertical-align: 1px;
+  }
+  .selected .a-step::before { background: var(--success); box-shadow: 0 0 0 3px color-mix(in srgb,var(--success) 16%,transparent), 0 0 9px var(--success); }
+  .leads { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
+  .leads button, .pipeline-col > button { flex-flow: row wrap; align-items: center; gap: 4px 9px; }
+  .leads .a-out, .pipeline-col > button .a-out { display: none; }
+  .leads .a-model, .pipeline-col > button .a-model { margin-left: auto; }
+  .route { display: block; width: 100%; height: 30px; stroke: var(--flow); fill: none; stroke-width: 1.6; margin: -14px 0; }
+  .route path { vector-effect: non-scaling-stroke; }
+  .route .single, .solo .split { display: none; }
+  .solo .single { display: block; }
+  .solo + .pipelines-grid { grid-template-columns: 1fr; }
+  .gate button, .return { background: none; text-align: left; padding: 0; border: 0; }
+  .gate button { flex: 1 1 260px; }
+  .gate-title, .gate-sub { display: block; }
+  .gate-sub { margin-top: 4px; line-height: 1.45; }
+  .loops, .trace { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .loops { justify-content: space-between; }
+  .loops .btn { font-family: var(--font-mono); }
+  .return { font-size: 12px; font-weight: 600; }
+  .return b { color: var(--warning); font-size: 16px; }
+  .return:hover, .gate button:hover .gate-title { text-decoration: underline; }
+  .trace { font-size: 12px; line-height: 1.45; }
+  #progress { flex: 1 1 185px; }
+  .trace:has([hidden]) { display: none; }
+  .trace meter { width: 100px; }
+  .selected:not(.agent-card) { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 4px; }
+  @media(max-width:640px) {
+    .leads { grid-template-columns: 1fr; }
+    .controls .btn, .loops .btn { font-size: 11px; padding: 7px 6px; }
+    .filter-bar { gap: 3px; }
+    .controls #step { flex: 1 0 86px; }
+    .route .split { display: none; }
+    .route .single { display: block; }
+  }
+  @media(max-width:330px) { .stack .agent-row,.stack .pipe-cards { grid-template-columns: 1fr; } }
+  /* Interactive Board Controls */
+  .controls {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--font-sans); font-size: 11.5px; font-weight: 600;
+    padding: 5px 10px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card); color: var(--detail);
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .btn:hover { color: var(--foreground); border-color: var(--ring); }
+  .btn.active {
+    background: var(--primary); color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .slider-wrap {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; color: var(--detail);
+    background: var(--card); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 8px;
+  }
+  .slider-wrap strong { font-family: var(--font-mono); color: var(--foreground); }
+  .slider-wrap input { width: 74px; accent-color: var(--primary); cursor: pointer; }
+
+  /* Board Container */
+  .board-tier {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .tier-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .tier-label {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--detail);
+  }
+  .tier-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--detail); }
+
+  .agent-row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  }
+  @media (max-width: 640px) { .agent-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .agent-card {
+    text-align: left;
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    cursor: pointer;
+    display: flex; flex-direction: column; gap: 3px;
+    transition: transform 0.12s ease, border-color 0.12s ease, opacity 0.15s ease;
+  }
+  .agent-card:hover { transform: translateY(-1px); border-color: var(--ring); }
+  .agent-card.selected { outline: 2px solid var(--primary); outline-offset: -1px; }
+  .agent-card.dimmed { opacity: 0.45; }
+  .agent-card.dimmed:hover, .agent-card.dimmed:focus-visible { opacity: 1; }
+  .agent-card.selected { background: color-mix(in srgb, var(--tone) 10%, var(--card)); }
+  .a-step { font-family: var(--font-mono); font-size: 9.5px; color: var(--detail); }
+  .a-name { font-size: 12.5px; font-weight: 650; color: var(--foreground); line-height: 1.25; }
+  .a-model { font-family: var(--font-mono); font-size: 10.5px; color: color-mix(in srgb,var(--tone) 50%,var(--foreground)); }
+  .a-out { font-size: 11px; color: var(--detail); margin-top: 2px; line-height: 1.3; }
+
+  /* Parallelization Gate */
+  .gate {
+    border: 1px dashed var(--primary);
+    background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .gate-title { font-size: 13px; font-weight: 700; color: var(--foreground); }
+  .gate-sub { font-size: 11px; color: var(--detail); }
+
+  /* Pipelines Grid */
+  .pipelines-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 640px) { .pipelines-grid { grid-template-columns: 1fr; } }
+  .pipeline-col {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .pipe-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .pipe-title { font-size: 12px; font-weight: 700; color: var(--foreground); }
+  .pipe-branch {
+    font-family: var(--font-mono); font-size: 10px;
+    padding: 2px 6px; border-radius: 6px;
+    background: var(--secondary); color: var(--detail);
+  }
+  .pipe-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+
+  /* Inspector drawer */
+  .inspector {
+    background: var(--card);
+    border: 1px solid var(--ring);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: grid; grid-template-columns: 1.1fr 1.9fr; gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 520px) { .inspector { grid-template-columns: 1fr; } }
+  .ins-k { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; color: var(--detail); letter-spacing: 0.05em; }
+  .ins-title { font-size: 14px; font-weight: 700; color: var(--foreground); margin-top: 2px; }
+  .ins-spec { font-family: var(--font-mono); font-size: 11px; color: color-mix(in srgb,var(--primary) 58%,var(--foreground)); margin-top: 3px; }
+  .ins-desc { font-size: 12px; color: var(--foreground); line-height: 1.45; margin-top: 3px; }
+  .ins-why { font-size: 11.5px; color: var(--detail); margin-top: 5px; line-height: 1.4; }
+
+  /* Summary Tabs beneath the visual */
+  .summary-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .ideals-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 520px) { .ideals-grid { grid-template-columns: 1fr; } }
+  .ideal {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .ideal-h { font-size: 12px; font-weight: 700; color: var(--foreground); margin-bottom: 4px; }
+  .ideal-p { font-size: 11.5px; color: var(--detail); line-height: 1.45; margin: 0; }
+
+  .tree {
+    font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55;
+    background: var(--code-background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--foreground);
+    overflow-x: auto;
+    white-space: pre;
+    margin: 0;
+  }
+  .hi { color: var(--primary); font-weight: 700; }
+  .dim { color: var(--detail); }
+</style>
+</head>
+<body>
+
+    <header class="page-header">
+    <div>
+      <h1 class="page-title">Agent Stack · Interactive T3 Agent Board</h1>
+      <p class="page-sub">Two-tier cross-provider orchestration across Claude, Codex (Astra 3×), and Gemini (Neon) on 3 × $20/mo plans</p>
+    </div>
+    <div class="header-actions">
+      <div class="theme-pills" id="themeSwitcher" aria-label="Color theme">
+        <button type="button" class="active" data-set-theme="midnight">Midnight</button>
+        <button type="button" data-set-theme="emerald">Emerald</button>
+        <button type="button" data-set-theme="light">Light</button>
+      </div>
+      <a class="gh-link" href="https://github.com/anvithdommata/agentstack" target="_blank" rel="noopener">GitHub · agentstack.md ↗</a>
+    </div>
+  </header>
+
+  <div class="stack">
+
+    <div class="controls">
+      <div class="filter-bar" id="filters">
+        <button class="btn active" data-filter="all">All Roles (11)</button>
+        <button class="btn" data-filter="claude">Claude</button>
+        <button class="btn" data-filter="codex">Codex</button>
+        <button class="btn" data-filter="neon">Gemini</button>
+      </div>
+      <button class="btn active" id="step">▷ Step Flow</button>
+    </div>
+    <div class="trace" aria-live="polite">
+      <meter id="meter" min="0" hidden></meter>
+      <span id="progress"></span>
+      <button class="btn" id="stop">Exit trace</button>
+    </div>
+    <section class="board-tier">
+      <div class="tier-head">
+        <span class="tier-label">Tier 1 · Main thread</span>
+        <span class="tier-meta">≤300k tokens · Compact after lock</span>
+      </div>
+      <div class="leads" id="leads"></div>
+      <div class="agent-row" id="tier1Row"></div>
+    </section>
+    <svg class="route" aria-hidden="true"><g transform="translate(0 0)"><svg x="50%" overflow="visible"><path d="M0 0V26m-5-5 5 5 5-5"/></svg></g></svg>
+    <div class="gate">
+      <button data-info="gate">
+        <span class="gate-title">Parallelization Gate</span>
+        <span class="gate-sub">You choose the pipeline count. Each worktree gets the locked architecture, its requirements and the paths it owns.</span>
+      </button>
+      <label class="slider-wrap">
+        Tier 2
+        <input type="range" aria-label="Parallel pipelines" id="pipeSlider" min="1" max="4" value="2">
+        <strong id="pipeCount">2 pipelines</strong>
+      </label>
+    </div>
+    <svg class="route" id="fork" aria-hidden="true">
+      <svg x="50%" overflow="visible"><path class="single" d="M0 0V26m-5-5 5 5 5-5"/><path class="split" d="M0 0V12"/></svg>
+      <line class="split" x1="25%" x2="75%" y1="12" y2="12"/>
+      <svg x="25%" overflow="visible"><path class="split" d="M0 12V26m-5-5 5 5 5-5"/></svg>
+      <svg x="75%" overflow="visible"><path class="split" d="M0 12V26m-5-5 5 5 5-5"/></svg>
+    </svg>
+    <div class="pipelines-grid" id="pipelinesGrid"></div>
+    <div class="loops">
+      <button class="return" data-info="contract"><b>↰</b> Contract Escalation · Mini → Main</button>
+      <div class="loops">
+        <span class="tier-label">Human-Gated Loops</span>
+        <button class="btn" data-info="post">/postmortem</button>
+        <button class="btn" data-info="reflect">/reflect</button>
+        <button class="btn" data-info="prune">/no-prose</button>
+      </div>
+    </div>
+    <!-- Click-to-inspect detail bar -->
+    <div class="inspector" id="inspector" aria-live="polite">
+      <div>
+        <div class="ins-k">Inspector</div>
+        <div class="ins-title" id="insTitle">Main Orchestrator</div>
+        <div class="ins-spec" id="insSpec">claudeAgent / claude-opus-5-5 · effort: high</div>
+      </div>
+      <div>
+        <div class="ins-k">Responsibility &amp; Rationale</div>
+        <div class="ins-desc" id="insDesc"></div>
+        <div class="ins-why" id="insWhy"></div>
+      </div>
+    </div>
+
+    <!-- Summarized README sections under the visual -->
+    <div class="summary-box">
+      <div class="tabs" id="summaryTabs">
+        <button class="btn active" data-tab="ideals">Core principles</button>
+        <button class="btn" data-tab="threads">Why Two-Tier Threads</button>
+        <button class="btn" data-tab="t3">Why T3 Code</button>
+        <button class="btn" data-tab="files">Repository</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-ideals">
+        <div class="ideals-grid">
+          <div class="ideal">
+            <div class="ideal-h">Trust Pyramid First</div>
+            <p class="ideal-p">Architecture &gt; types/lints &gt; automated verification &gt; prose. Root <code>AGENTS.md</code> stays ~190 words; full <code>agentstack.md</code> loads only on demand.</p>
+          </div>
+          <div class="ideal">
+            <div class="ideal-h">Evidence, Not Code Walkthroughs</div>
+            <p class="ideal-p">Agents write all code; you judge by proof—test runs, screenshots, CLI outputs, and TLA+ traces—reported in plain language.</p>
+          </div>
+          <div class="ideal">
+            <div class="ideal-h">Cross-Family Review Gate</div>
+            <p class="ideal-p">Astra implements → Neon High reviews (cap 2 rounds; Opus med 2nd opinion only if risky/300+ lines). Never grade your own homework.</p>
+          </div>
+          <div class="ideal">
+            <div class="ideal-h">Simplicity &amp; Human-Gated Loops</div>
+            <p class="ideal-p">YAGNI → repo reuse → stdlib → native → minimal boring code. Escaped bugs hit <code>/postmortem</code>; finished projects run <code>/reflect</code> to tune token spend.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-threads">
+        <div class="ideals-grid">
+          <div class="ideal">
+            <div class="ideal-h">Clean Context Isolation</div>
+            <p class="ideal-p">Each pipeline thread only loads <code>ARCHITECTURE.md</code> + its own component slice—preventing quadratic context rot across unrelated features.</p>
+          </div>
+          <div class="ideal">
+            <div class="ideal-h">No Over-Parallelization</div>
+            <p class="ideal-p">Independent components run in parallel git worktrees; sequential features of the same component stay in one thread with <code>freshContext: true</code> between milestones.</p>
+          </div>
+          <div class="ideal">
+            <div class="ideal-h">Contract-Change Escalation</div>
+            <p class="ideal-p">If a mini-thread discovers a shared interface in <code>ARCHITECTURE.md</code> must change, it pauses and escalates to Main so sibling threads never silently drift.</p>
+          </div>
+          <div class="ideal">
+            <div class="ideal-h">Flexible Thread Overrides</div>
+            <p class="ideal-p">Swap models, efforts, or stages in Main or any single pipeline thread at any time—temporary deviations never rewrite <code>agentstack.md</code> or project docs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-t3">
+        <div class="ideals-grid">
+          <div class="ideal">
+            <div class="ideal-h">Cross-Provider Delegation</div>
+            <p class="ideal-p">One Opus orchestrator seamlessly dispatches Codex/Astra workers and Antigravity/Neon reviewers with exact per-provider effort options.</p>
+          </div>
+          <div class="ideal">
+            <div class="ideal-h">Built-In Board &amp; Worktrees</div>
+            <p class="ideal-p"><code>t3_thread_group</code>, <code>t3_thread_launch</code> (worktrees), completion wakeups, and <code>t3_thread_organize</code> turn T3's sidebar into a live board.</p>
+          </div>
+          <div class="ideal">
+            <div class="ideal-h">Structured JSON Returns</div>
+            <p class="ideal-p"><code>outputSchema</code> forces mini-threads to return compact status + evidence packets instead of flooding Main's 300k context with raw logs.</p>
+          </div>
+          <div class="ideal">
+            <div class="ideal-h">Single Synced Agent Home</div>
+            <p class="ideal-p">One folder (<code>~/.t3/agent-home</code>) syncs instructions and skills into Claude Code, Codex, Gemini CLI, and Antigravity—surviving app updates.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-files">
+        <pre class="tree">.
+├── <span class="hi">agentstack.md</span>              <span class="dim">← #1 root file: full on-demand spec ("use agent stack")</span>
+├── <span class="hi">README.md</span>                  <span class="dim">← Visual Agent Board + methodology showcase</span>
+├── assets/
+│   └── agent-board.svg        <span class="dim">← Static SVG board rendered directly on GitHub</span>
+├── setup/
+│   ├── AGENTS.md              <span class="dim">← Lean ~190-word always-on pointer</span>
+│   └── sync.ps1               <span class="dim">← Links into Claude, Codex, Gemini &amp; Antigravity</span>
+└── skills/
+    ├── agentstack/SKILL.md    <span class="dim">← On-demand trigger wrapper</span>
+    ├── council/SKILL.md       <span class="dim">← Neon High cross-family review gate</span>
+    ├── land/SKILL.md          <span class="dim">← Verify → review → bloat check → ship</span>
+    ├── no-prose/SKILL.md      <span class="dim">← Trust Pyramid prose audit &amp; pruning</span>
+    ├── postmortem/SKILL.md    <span class="dim">← Bug / ≥2× mistake elimination loop</span>
+    └── reflect/SKILL.md       <span class="dim">← End-of-project token &amp; model retrospective</span></pre>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const ROLES = {
+    mainOrch: {
+      step: "HUB", name: "Main Orchestrator", prov: "claude",
+      model: "Opus 5.5 · high", spec: "claudeAgent / claude-opus-5-5 · effort: high",
+      out: "Plans, coordinates, reports",
+      desc: "Owns the project thread, talks with you in plain language, proposes pipeline count, coordinates worktree threads, and turns child evidence into concise summaries.",
+      why: "Opus 5.5 leads on ambiguous intent and long-horizon judgment; keeping it out of bulk coding preserves $20 Claude quota."
+    },
+    webSearch: {
+      step: "1", name: "Web Search", prov: "claude",
+      model: "Sonnet 5.5 · low", spec: "claudeAgent / claude-sonnet-5-5 · effort: low",
+      out: "Links + facts only",
+      desc: "Finds and fetches authoritative web sources and returns clean links + raw verified facts with zero fluff or speculation.",
+      why: "Sonnet at low effort is fast, reliable at web tool calls, and avoids burning Opus quota on link fetching."
+    },
+    research: {
+      step: "2", name: "Research", prov: "codex",
+      model: "Astra 6.3 · med", spec: "codex / gpt-6.3-astra · reasoningEffort: medium",
+      out: "Options & trade-offs",
+      desc: "Turns web-search facts into structured findings, architectural options, risks, and recommendations before planning starts.",
+      why: "Runs on Codex's 3× Astra allowance (or 2nd Claude Opus account), keeping primary Claude quota free for planning."
+    },
+    planReq: {
+      step: "3", name: "Plan + Req", prov: "claude",
+      model: "Opus 5.5 · med", spec: "claudeAgent / claude-opus-5-5 · effort: medium",
+      out: "Plan + requirements",
+      desc: "Refines research interactively with you into crisp PLAN.md and REQUIREMENTS.md documents with explicit goals and non-goals.",
+      why: "Opus medium asks the sharpest clarifying questions and pushes back cleanly on scope creep."
+    },
+    arch: {
+      step: "4", name: "Architecture", prov: "neon",
+      model: "Neon 4 · high", spec: "antigravity / gemini-4-neon · thought_level: high",
+      out: "ARCHITECTURE.md",
+      desc: "Defines system boundaries, independent components, shared API/data contracts, and chronological feature sequence per pipeline.",
+      why: "Neon High excels at macro-architecture and large cached codebase reads (~94% cache hit rate), offloading Claude."
+    },
+    miniOrch: {
+      step: "LEAD", name: "Mini-Orchestrator", prov: "claude",
+      model: "Opus 5.5 · med", spec: "claudeAgent / claude-opus-5-5 · effort: medium",
+      out: "Runs pipeline · ≤200k",
+      desc: "Owns one spawned pipeline thread/worktree, sequences Design → Implement → Review → Optimize, escalates contract changes to Main, and resets context between features.",
+      why: "Opus medium gives strong local judgment per pipeline at much lower quota cost than high."
+    },
+    compDesign: {
+      step: "A", name: "Design + TLA+", prov: "codex",
+      model: "Astra 6.3 · med", spec: "codex / gpt-6.3-astra · reasoningEffort: medium",
+      out: "&lt;part&gt;.md + TLC check",
+      desc: "Writes per-component design specs against ARCHITECTURE.md and runs bounded TLA+ checks (≤3 actors, ≤3 fix rounds, shortest trace only) when stateful/parallel.",
+      why: "Challenges Neon's architecture from a different model family before coding starts, backed by Codex's 3× quota."
+    },
+    impl: {
+      step: "B", name: "Implementer", prov: "codex",
+      model: "Astra 6.3 · med", spec: "codex / gpt-6.3-astra · reasoningEffort: medium",
+      out: "Code + green checks",
+      desc: "Implements all non-UI code following the simplicity ladder and gets lint, types, build, and tests green before review (UI uses Neon High or Opus Med).",
+      why: "Astra medium is the fast, high-allowance daily workhorse—keeping token-heavy coding on the 3× Codex plan."
+    },
+    review: {
+      step: "C", name: "Reviewer", prov: "neon",
+      model: "Neon 4 · high", spec: "antigravity / gemini-4-neon · thought_level: high",
+      out: "/council (cap 2–3)",
+      desc: "Fresh-context cross-family diff auditor catching logic bugs, broken callers, and edge cases. Escalates to Opus medium as 2nd opinion only on risky/300+ line diffs.",
+      why: "Neon High avoids the shallow skimming seen at medium and eliminates single-family blind spots against Astra."
+    },
+    opt: {
+      step: "D", name: "Optimizer", prov: "neon",
+      model: "Neon 4 · med", spec: "antigravity / gemini-4-neon · thought_level: medium",
+      out: "delete / yagni cuts",
+      desc: "Post-review simplification and performance pass flagging dead abstractions, stdlib/native replacements, and bloat with one-line tags.",
+      why: "Fast, low-cost Neon medium pass that keeps diffs lean without burning Claude quota."
+    },
+    haiku: {
+      step: "UTIL", name: "Bulk Parser", prov: "claude",
+      model: "Haiku 5.5 · high", spec: "claudeAgent / claude-haiku-5-5 · effort: high",
+      out: "Dataset/log scans",
+      desc: "Informal helper for mechanical parsing, large log filtering, and repetitive dataset extraction.",
+      why: "High throughput at minimal Claude quota impact."
+    }
+  };
+
+  let activeFilter = "all";
+  let selectedId = "mainOrch";
+  let pipeCount = 2;
+
+  function cardHtml(id) {
+    const r = ROLES[id];
+    return `
+      <button type="button" class="agent-card prov-${r.prov}" data-role="${id}">
+        <span class="a-step">${r.step}</span>
+        <span class="a-name">${r.name}</span>
+        <span class="a-model">${r.model}</span>
+        <span class="a-out">${r.out}</span>
+      </button>
+    `;
+  }
+
+  function renderBoard() {
+    document.getElementById("leads").innerHTML = cardHtml("mainOrch") + cardHtml("haiku");
+    const t1 = ["webSearch", "research", "planReq", "arch"];
+    document.getElementById("tier1Row").innerHTML = t1.map((id) => cardHtml(id)).join("");
+
+    const names = ["Pipeline A · Core Engine", "Pipeline B · API & Data", "Pipeline C · Storage", "Pipeline D · Infra & Evals"];
+    const branches = ["feat/core", "feat/api", "feat/storage", "feat/evals"];
+    const grid = document.getElementById("pipelinesGrid");
+    let html = "";
+    for (let i = 0; i < pipeCount; i++) {
+      html += `
+        <div class="pipeline-col" data-pipe="${i}">
+          <div class="pipe-head">
+            <span class="pipe-title">${names[i]}</span>
+            <span class="pipe-branch">${branches[i]} · ≤200k</span>
+          </div>
+          ${cardHtml("miniOrch")}
+          <div class="pipe-cards">
+            ${cardHtml("compDesign")}
+            ${cardHtml("impl")}
+            ${cardHtml("review")}
+            ${cardHtml("opt")}
+          </div>
+          <span class="tier-meta">↻ freshContext · between features</span>
+        </div>
+      `;
+    }
+    grid.innerHTML = html;
+
+    document.getElementById("fork").classList.toggle("solo", pipeCount === 1);
+  }
+
+  const details = {
+    gate: ["Parallelization Gate", "Human decision", "Main proposes independent worktrees. You choose how many to launch. Keep dependent features together.", "Each pipeline gets the same version of ARCHITECTURE.md."],
+    contract: ["Contract Escalation", "Mini → Main", "Mini pauses when a shared interface needs to change. Main coordinates the revision and hands it back to affected pipelines.", "This keeps sibling worktrees on the same contract."],
+    post: ["/postmortem", "Human approval · escaped bug", "Trace the failure and propose a guardrail such as a type, lint rule or regression test.", "Ask before adopting changes to shared rules."],
+    reflect: ["/reflect", "Human approval · project close", "Review token use, model choices and rework across the project.", "You decide which routing changes to keep."],
+    prune: ["/no-prose", "Human approval · instruction audit", "Find obsolete instructions and rules already enforced by tools.", "Review proposed cuts before changing the shared instructions."]
+  };
+  const steps = [
+    ["mainOrch","Scope a job queue with an API and a worker."],
+    ["webSearch","Check delivery guarantees in the queue documentation."],
+    ["research","Compare retry strategies and duplicate delivery risks."],
+    ["planReq","Require each job to run once despite retries."],
+    ["arch","Define the job ID, status API and worker contract."],
+    ["gate","Choose a pipeline count for this example."],
+    ["miniOrch","Assign owned paths and sequence each worktree’s tasks."],
+    ["compDesign","Check concurrent retries with a bounded TLA+ model."],
+    ["contract","Mini flags a missing deduplication key. Main updates the contract."],
+    ["impl","Implement the agreed key and run duplicate delivery tests."],
+    ["review","Have a second model check concurrent submissions."],
+    ["opt","Remove redundant retry logic and rerun checks."],
+    ["mainOrch","Collect test evidence and report the remaining risks."],
+    ["reflect","Review model use and decide which changes to keep."]
+  ];
+  const byId = id => document.getElementById(id);
+  let index = -1, pipe = null;
+
+  function refresh() {
+    const role = ROLES[selectedId];
+    const fields = role ? [role.name,role.spec,role.desc,role.why] : details[selectedId];
+    ["insTitle","insSpec","insDesc","insWhy"].forEach((id,i) => byId(id).textContent = fields[i]);
+    document.querySelectorAll("[data-role],[data-info]").forEach(el => {
+      const id = el.dataset.role || el.dataset.info;
+      const active = id === selectedId && (pipe === null || el.closest("[data-pipe]")?.dataset.pipe === pipe);
+      el.classList.toggle("selected",active);
+      el.setAttribute("aria-pressed",active);
+      el.classList.toggle("dimmed", !!ROLES[id] && activeFilter !== "all" && ROLES[id].prov !== activeFilter);
+    });
+    document.querySelectorAll("[data-filter]").forEach(el => {
+      el.classList.toggle("active",el.dataset.filter === activeFilter);
+      el.setAttribute("aria-pressed",el.dataset.filter === activeFilter);
+    });
+    byId("meter").hidden = index < 0;
+    byId("meter").max = steps.length;
+    byId("meter").value = index + 1;
+    byId("progress").textContent = index < 0 ? "" : (index+1)+" / "+steps.length+" · "+steps[index][1];
+    byId("step").textContent = index < 0 ? "▷ Step Flow" : index === steps.length-1 ? "↻ Replay" : "Next step →";
+  }
+  document.addEventListener("click", e => {
+    const el = e.target.closest("[data-role],[data-info],[data-filter],#step,#stop");
+    if (!el) return;
+    pipe = null;
+    if (el.id === "step") {
+      activeFilter = "all";
+      index = (index + 1) % steps.length;
+      selectedId = steps[index][0];
+    } else {
+      index = -1;
+      activeFilter = el.dataset.filter || "all";
+      selectedId = el.dataset.role || el.dataset.info || Object.keys(ROLES).find(id => activeFilter === "all" || ROLES[id].prov === activeFilter);
+      pipe = el.closest("[data-pipe]")?.dataset.pipe ?? null;
+    }
+    refresh();
+  });
+  byId("pipeSlider").addEventListener("input", e => {
+    pipeCount = Number(e.target.value);
+    if (Number(pipe) >= pipeCount) pipe = null;
+    byId("pipeCount").textContent = pipeCount === 1 ? "1 pipeline" : pipeCount+" pipelines";
+    renderBoard();
+    refresh();
+  });
+
+  document.getElementById("summaryTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tab]");
+    if (!btn) return;
+    const id = btn.getAttribute("data-tab");
+    document.querySelectorAll("#summaryTabs .btn").forEach((b) => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${id}`));
+  });
+
+  renderBoard();
+  refresh();
+
+  document.getElementById("themeSwitcher")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-set-theme]");
+    if (!b) return;
+    const t = b.getAttribute("data-set-theme");
+    document.documentElement.setAttribute("data-theme", t);
+    document.querySelectorAll("[data-set-theme]").forEach((x) => x.classList.toggle("active", x === b));
+  });
+</script>
+</body>
+</html>
+

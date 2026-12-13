@@ -3,17 +3,19 @@
 **Two-tier, cross-provider agent orchestration for [T3 Code](https://github.com/pingdotgg/t3code)—designed to ship multi-component software across Claude, Codex, and Gemini on three $20/month plans.**
 
 [![Core Spec](https://img.shields.io/badge/1._Core_Spec-agentstack.md-6366f1?style=flat-square)](./agentstack.md)
+[![Interactive Board](https://img.shields.io/badge/Live_Demo-Interactive_Agent_Board-3b82f6?style=flat-square)](https://anvithdommata.github.io/agentstack/)
 [![Providers](https://img.shields.io/badge/Providers-Claude_%7C_Codex_%7C_Antigravity-10b981?style=flat-square)](#roles--model-split)
 [![Budget](https://img.shields.io/badge/Budget-3_%C3%97_%2420%2Fmo-f59e0b?style=flat-square)](#core-ideals--methodology)
-[![Two-Tier](https://img.shields.io/badge/Workflow-Two--Tier_Worktrees-3b82f6?style=flat-square)](#why-the-two-tier-thread-process)
 
 > **Start with [`agentstack.md`](./agentstack.md)** — the single on-demand specification that drives the entire workflow. Load it in any T3 Code thread by saying **`use agent stack`**, **`use agentstack`**, or **`/agentstack`**.
 
 <p align="center">
-  <img src="./assets/agent-board.svg" alt="Agent Stack Two-Tier T3 Agent Board" width="100%" />
+  <a href="https://anvithdommata.github.io/agentstack/">
+    <img src="./assets/agent-board.png" alt="Agent Stack Interactive T3 Agent Board" width="100%" />
+  </a>
 </p>
 
-*Tier 1 (Main Thread) locks `PLAN.md`, `REQUIREMENTS.md`, and `ARCHITECTURE.md`; after a user-approved Parallelization Gate, Tier 2 spawns isolated git worktree pipelines grouped on T3 Code's Agent Board.*
+*Click the board above to open the **[live interactive Agent Board](https://anvithdommata.github.io/agentstack/)** (filter by provider, click any of the 11 roles, adjust parallel pipelines, or step through the full lifecycle). Tier 1 (Main Thread) locks `PLAN.md`, `REQUIREMENTS.md`, and `ARCHITECTURE.md`; after a user-approved Parallelization Gate, Tier 2 spawns isolated git worktree pipelines grouped on T3 Code's Agent Board.*
 
 ---
 
@@ -90,7 +92,9 @@ T3 Code provides the control plane that makes multi-provider orchestration pract
 ├── agentstack.md                  # #1 Core on-demand orchestration & coding spec (start here)
 ├── README.md                      # Architecture overview, methodology & setup
 ├── assets/
-│   └── agent-board.svg            # Two-tier Agent Board diagram
+│   └── agent-board.png            # Preview of the interactive Agent Board
+├── docs/
+│   └── index.html                 # Live interactive Agent Board (GitHub Pages)
 ├── setup/
 │   ├── AGENTS.md                  # Minimal always-on global pointer (16 lines)
 │   └── sync.ps1                   # Links agent-home into Claude, Codex, Gemini & Antigravity
