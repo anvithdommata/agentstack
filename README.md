@@ -1,6 +1,6 @@
 # Agent Stack
 
-**Token-efficient parallel multi-agent orchestration for [T3 Code](https://github.com/pingdotgg/t3code)—combining hand-picked models per role (Claude, Codex, and Gemini on 3 × $20/mo plans), structured worktree handoffs, bounded TLA+ plan checks, cross-family review loops, and human-gated self-improvement.**
+**Multi-model agent orchestration for ADEs ([T3 Code](https://github.com/pingdotgg/t3code))—engineered for token-powered parallelism with efficient structured handoffs, hand-picked models for each task across Claude, Codex, and Gemini, TLA+ formal verification methodologies, cross-family review loops, and human-gated self-improvement on three $20/mo plans.**
 
 [![Core Spec](https://img.shields.io/badge/1._Core_Spec-agentstack.md-6366f1?style=flat-square)](./agentstack.md)
 [![Interactive Board](https://img.shields.io/badge/Live_Demo-Interactive_Agent_Board-3b82f6?style=flat-square)](https://anvithdommata.github.io/agentstack/)
@@ -75,7 +75,7 @@ Splitting at the **Architecture boundary** solves both *(small tasks skip Tier 2
 
 ## Why T3 Code
 
-T3 Code provides the control plane that makes multi-provider orchestration practical without custom glue:
+T3 Code serves as the ADE (Agentic Development Environment) control plane that makes multi-provider orchestration practical without custom glue:
 
 - **Cross-provider `delegate_task`:** An `Opus` orchestrator delegates directly to `codex` (`reasoningEffort`) and `antigravity` (`thought_level`) with native per-provider effort settings in one session.
 - **Native Thread Groups & Agent Board:** `t3_thread_group`, `t3_thread_launch` (`notifyOnCompletion: true`), and `t3_thread_organize` keep Main and all pipeline threads visually grouped in the sidebar with automatic completion wakeups.
