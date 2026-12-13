@@ -15,7 +15,7 @@
   </a>
 </p>
 
-*Click the board above to open the **[live interactive Agent Board](https://anvithdommata.github.io/agentstack/)** (filter by provider, click any of the 11 roles, adjust parallel pipelines, or step through the full lifecycle). Tier 1 (Main Thread) locks `PLAN.md`, `REQUIREMENTS.md`, and `ARCHITECTURE.md`; after a user-approved Parallelization Gate, Tier 2 spawns isolated git worktree pipelines grouped on T3 Code's Agent Board.*
+*Click the board above to open the **[live interactive Agent Board](https://anvithdommata.github.io/agentstack/)** (click any of the 11 roles, adjust parallel pipelines, or step through the full lifecycle). Tier 1 (Main Thread) locks `PLAN.md`, `REQUIREMENTS.md`, and `ARCHITECTURE.md`; after a user-approved Parallelization Gate, Tier 2 spawns isolated git worktree pipelines grouped on T3 Code's Agent Board.*
 
 ---
 
