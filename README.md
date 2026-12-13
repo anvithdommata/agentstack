@@ -27,7 +27,7 @@ For stateful or concurrent plans, Agent Stack applies **TLA+ verification method
 
 Built for an operator who **directs agents and evaluates evidence** instead of reading diffs line by line—without burning through consumer subscription limits:
 
-- **Spend like 3 × $20/mo plans:** Route token-heavy work (specs, TLA+, non-UI code) to **Codex / Astra (`medium`)** where the 3× allowance goes furthest. Keep **Opus** out of bulk coding and search so its quota stays on judgment and coordination. No reflexive fan-out, no default review panels, and **never silently swap** if a model is unavailable or out of quota—ask first.
+- **Spend like 3 × $20/mo plans:** Route token-heavy work (specs, TLA+, non-UI code) to **Codex / Astra (`medium`)** where the 3× allowance goes furthest. Keep **Opus** out of bulk coding and search so its quota stays on judgment and coordination. No reflexive fan-out, no default review panels, and **never silently swap** if a model is unavailable or out of quota—ask first. On different plans (higher tiers like Max/Pro/Ultra, API keys, other cloud providers, or local models)? Hand [`setup/convertplans.md`](./setup/convertplans.md) to your agent to interview you about your setup and proportionally adapt the models, effort levels, review loops, and context caps.
 - **Trust Pyramid (`Code & Architecture > Deterministic Checks > Verification > Prose`):** Prevent mistakes structurally before adding prompt rules. Lint, types, builds, and tests go green *before* spending AI review turns. Always-on global instructions stay tiny (a 16-line [`AGENTS.md`](./setup/AGENTS.md)); [`agentstack.md`](./agentstack.md) loads only on demand.
 - **Evidence over code reading:** `"I implemented X"` is never a report. Workers prove behavior against the real runtime (test output, screenshots, CLI traces, or TLA+ counterexamples) and orchestrators summarize **what changed and why it matters** in plain language.
 - **Cross-family review (never grade your own homework):** Implementer and reviewer are always different model families (`Astra` writes → `Neon High` audits in fresh context). Routine reviews cap at **2 rounds**; risky or >300-line diffs add an `Opus medium` second opinion (cap **3 rounds**).
@@ -101,7 +101,8 @@ T3 Code serves as the ADE (Agentic Development Environment) control plane that m
 │   └── index.html                 # Live interactive Agent Board (GitHub Pages)
 ├── setup/
 │   ├── AGENTS.md                  # Minimal always-on global pointer (16 lines)
-│   └── sync.ps1                   # Links agent-home into Claude, Codex, Gemini & Antigravity
+│   ├── sync.ps1                   # Links agent-home into Claude, Codex, Gemini & Antigravity
+│   └── convertplans.md            # Optional LLM prompt to adapt roles, efforts & caps to your plans/local models
 └── skills/
     ├── agentstack/SKILL.md        # On-demand loader ("use agent stack" / /agentstack)
     ├── council/SKILL.md           # Cross-family review loop (Neon High + conditional Opus)
@@ -113,7 +114,7 @@ T3 Code serves as the ADE (Agentic Development Environment) control plane that m
 
 ### Quick Start
 
-1. **Clone the repo** and copy `agentstack.md`, `setup/AGENTS.md`, `setup/sync.ps1`, and `skills/` into `~/.t3/agent-home/`. Place both files from `setup/` directly at the root of that directory. **Discard `assets/`, `docs/`, and `README.md`** from your installation. They only support the repository and the live board.
+1. **Clone the repo** and copy `agentstack.md`, `setup/AGENTS.md`, `setup/sync.ps1`, and `skills/` into `~/.t3/agent-home/`. Place both files from `setup/` directly at the root of that directory. **Discard `assets/`, `docs/`, and `README.md`** from your installation. They only support the repository and the live board. *(If you aren't on 3 × $20/mo plans, hand [`setup/convertplans.md`](./setup/convertplans.md) to your agent once to adapt your stack, then discard it too.)*
 2. **Sync all providers (Windows PowerShell):**
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File ~/.t3/agent-home/sync.ps1
